@@ -1,61 +1,81 @@
-# Discovery-Post-Exploitation-CTF — TA0007 (Discovery)
+# TA0007-Discovery-CTF — Blue Team / DFIR Practice
 
-CTF de análise forense/DFIR focado na tática **TA0007 - Discovery** do MITRE ATT&CK.
-Este desafio é a **continuação direta** do incidente do repositório
-[`SQLi-WebShell-CTF`](../SQLi-WebShell-CTF) (TA0001 - Initial Access): o mesmo atacante,
-já com uma web shell ativa no servidor `shop-web01`, passa a usar o acesso para mapear
-o ambiente interno da VulnMarket antes de se mover lateralmente.
+CTF autoral de análise forense/DFIR focado na tática **TA0007 - Discovery** do
+MITRE ATT&CK. Construído como prática pessoal para entrevistas de Blue Team,
+simulando a continuação de um incidente real de comprometimento web.
 
 ## Cenário
 
-Continuação do incidente de `2026-08-10`. Após o upload da web shell
-(`wp_cache_x92f.php`), o time de SOC observa, a partir de `03:20 UTC`, uma sequência
-de requisições `?cmd=` incomuns ao mesmo arquivo, seguidas de tráfego de rede saindo
-do servidor web em direção à rede interna (`10.10.20.0/24`) — segmento onde ficam
-servidores de banco de dados e arquivos que **não deveriam ser alcançáveis a partir da
-DMZ**.
+Este desafio é a **fase 2** de um incidente na empresa fictícia VulnMarket.
+Na fase anterior, um atacante explorou uma falha de SQL Injection para obter
+acesso inicial e enviou uma web shell para o servidor `shop-web01`. Neste
+CTF, o mesmo atacante usa esse acesso para mapear o ambiente: informações do
+sistema, contas locais, processos em execução e, principalmente, para
+descobrir e escanear hosts na rede interna a partir do servidor comprometido.
+
+Todas as evidências (logs e captura de tráfego) são **sintéticas**, criadas
+exclusivamente para fins educacionais. Nenhum script de ataque funcional está
+incluído — apenas os artefatos que um analista usaria para detectar o
+comportamento.
 
 ## Técnicas mapeadas (MITRE ATT&CK)
 
-| Tática | Técnica | ID |
-|---|---|---|
-| TA0007 - Discovery | System Information Discovery | T1082 |
-| TA0007 - Discovery | System Network Configuration Discovery | T1016 |
-| TA0007 - Discovery | Process Discovery | T1057 |
-| TA0007 - Discovery | File and Directory Discovery | T1083 |
-| TA0007 - Discovery | Account Discovery: Local Account | T1087.001 |
-| TA0007 - Discovery | Remote System Discovery | T1018 |
-| TA0007 - Discovery | Network Service Discovery | T1046 |
+| Técnica | ID |
+|---|---|
+| System Information Discovery | T1082 |
+| System Network Configuration Discovery | T1016 |
+| Process Discovery | T1057 |
+| File and Directory Discovery | T1083 |
+| Account Discovery: Local Account | T1087.001 |
+| Remote System Discovery | T1018 |
+| Network Service Discovery | T1046 |
 
 ## Estrutura do repositório
 
 ```
 TA0007-Discovery-CTF/
 ├── Challenge/
-│   ├── scenario.md         # Briefing do incidente (fase 2)
+│   ├── scenario.md         # Briefing do incidente
 │   └── questions.md         # Perguntas guiadas / flags
 ├── Evidence/
-│   ├── commands.log          # Comandos executados via web shell (parseados do log da app)
-│   ├── internal_scan.pcap    # Tráfego do servidor comprometido para a rede interna
-│   └── generate_pcap.py      # Script de geração do pcap (transparência/reprodutibilidade)
+│   ├── commands.log          # Comandos executados via web shell
+│   ├── internal_scan.pcap    # Tráfego de reconhecimento interno
+│   └── generate_pcap.py      # Script usado para gerar o pcap
 ├── IOC/
-│   └── ioc_template.md      # Template em branco
+│   └── ioc_template.md      # Template de relatório de indicadores
 └── Solution/
     ├── answer_key.md         # Gabarito
     ├── walkthrough.md        # Resolução passo a passo
-    └── detection_rules.md    # Regras Sigma/Suricata para detectar esse comportamento
+    └── detection_rules.md    # Regras Sigma e Suricata
 ```
 
-## Como usar
+## Como resolver
 
-1. Leia `Challenge/scenario.md`.
-2. Analise `Evidence/commands.log` e `Evidence/internal_scan.pcap` (Wireshark/tshark).
-3. Responda `Challenge/questions.md` e preencha `IOC/ioc_template.md`.
-4. Compare com `Solution/`.
+1. Leia `Challenge/scenario.md` para o contexto do incidente.
+2. Investigue `Evidence/commands.log` e `Evidence/internal_scan.pcap`
+   (Wireshark ou tshark).
+3. Responda `Challenge/questions.md`, preenchendo `IOC/ioc_template.md`
+   conforme avança.
+4. Compare com `Solution/` apenas ao final.
 
-## Nota ética
+## Habilidades praticadas
 
-Todas as evidências são **sintéticas**. Os comandos de reconhecimento usados (ex.:
-`/dev/tcp` do bash para varredura de porta) são técnicas *living-off-the-land*
-amplamente documentadas publicamente (GTFOBins, MITRE ATT&CK) e servidas aqui apenas
-como texto de log — nenhum script de ataque funcional está incluso.
+- Leitura e correlação de logs de aplicação (comandos executados via web
+  shell)
+- Análise de tráfego de rede para identificar ping sweep e varredura de
+  portas
+- Reconhecimento de técnicas *living-off-the-land* (uso de `/dev/tcp` do
+  Bash como scanner improvisado)
+- Mapeamento de evidências para técnicas do MITRE ATT&CK
+- Escrita de regras de detecção (Sigma e Suricata)
+- Análise crítica de impacto e recomendações de remediação
+
+## Ferramentas usadas para gerar as evidências
+
+O pcap foi gerado com Python e a biblioteca Scapy — o script
+`generate_pcap.py` está incluído na pasta `Evidence/` para total
+transparência e reprodutibilidade.
+
+---
+*Conteúdo fictício, criado exclusivamente para fins educacionais e de
+prática de Blue Team.*
